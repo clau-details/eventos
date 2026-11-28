@@ -22,7 +22,6 @@
     --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.34);
     --radius: 20px;
 
-    /* Colores claros y legibles para rifa */
     --avail-bg: rgba(34, 197, 94, 0.24);
     --avail-border: rgba(74, 222, 128, 0.75);
     --avail-text: #dcfce7;
@@ -51,11 +50,10 @@
     overflow-x: hidden;
   }
 
-  button {
+  button, input {
     font-family: inherit;
   }
 
-  /* Grid de Tarjetas Translúcidas */
   .cards-list {
     max-width: 680px;
     margin: 0 auto;
@@ -80,6 +78,10 @@
     transform: scale(0.98);
     background: var(--glass-hover);
     box-shadow: var(--shadow-md);
+  }
+
+  .event-card.is-finished {
+    border-color: rgba(250, 204, 21, 0.42);
   }
 
   .card-media {
@@ -127,6 +129,13 @@
     gap: 8px;
   }
 
+  .badge-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
   .badge-pill {
     padding: 5px 11px;
     border-radius: 999px;
@@ -144,10 +153,16 @@
     color: #fff;
   }
 
+  .badge-finished {
+    background: rgba(234, 179, 8, 0.28);
+    border-color: rgba(250, 204, 21, 0.65);
+    color: #fef08a;
+  }
+
   .badge-prize {
     background: rgba(255, 255, 255, 0.18);
     color: #fff;
-    max-width: 62%;
+    max-width: 55%;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -179,6 +194,21 @@
     overflow: hidden;
   }
 
+  .card-winner-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 12px;
+    background: rgba(34, 197, 94, 0.18);
+    border: 1px solid rgba(74, 222, 128, 0.55);
+    color: #dcfce7;
+    font-size: 0.82rem;
+    font-weight: 800;
+    width: fit-content;
+    max-width: 100%;
+  }
+
   .card-footer {
     margin-top: 4px;
     padding-top: 10px;
@@ -208,7 +238,6 @@
     border-radius: 999px;
   }
 
-  /* Skeleton Translúcido */
   .skeleton-card {
     background: var(--glass);
     backdrop-filter: blur(14px);
@@ -236,7 +265,6 @@
     100% { background-position: -200% 0; }
   }
 
-  /* Modal a Pantalla Completa Translúcido */
   .fs-modal {
     position: fixed;
     inset: 0;
@@ -299,6 +327,12 @@
     cursor: pointer;
   }
 
+  .fs-top-badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
   .fs-top-type {
     font-size: 0.74rem;
     font-weight: 800;
@@ -308,6 +342,18 @@
     background: rgba(255, 255, 255, 0.14);
     border: 1px solid var(--border);
     padding: 5px 11px;
+    border-radius: 999px;
+  }
+
+  .fs-top-finished {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: #fef08a;
+    background: rgba(234, 179, 8, 0.25);
+    border: 1px solid rgba(250, 204, 21, 0.6);
+    padding: 5px 10px;
     border-radius: 999px;
   }
 
@@ -343,6 +389,39 @@
     line-height: 1.22;
     letter-spacing: -0.02em;
     color: var(--text);
+  }
+
+  .winner-banner {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.26), rgba(21, 128, 61, 0.22));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1.5px solid rgba(74, 222, 128, 0.75);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .winner-banner-tag {
+    font-size: 0.72rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #bbf7d0;
+  }
+
+  .winner-banner-name {
+    font-size: 1.22rem;
+    font-weight: 900;
+    color: #ffffff;
+  }
+
+  .winner-banner-meta {
+    font-size: 0.8rem;
+    color: #dcfce7;
+    font-weight: 700;
   }
 
   .fs-prize-banner {
@@ -400,7 +479,56 @@
     color: var(--muted);
   }
 
-  /* Leyenda y Cuadrícula de Rifa (Verde = Disponible, Rojo = No disponible) */
+  .form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 12px 13px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.09);
+    color: var(--text);
+    font-size: 0.9rem;
+    outline: none;
+  }
+
+  .form-input:focus {
+    border-color: var(--accent);
+    background: rgba(255, 255, 255, 0.13);
+  }
+
+  .form-input::placeholder {
+    color: var(--muted);
+  }
+
+  .reg-status {
+    border-radius: 13px;
+    padding: 12px 13px;
+    background: rgba(34, 197, 94, 0.16);
+    border: 1px solid rgba(74, 222, 128, 0.55);
+    color: #dcfce7;
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
+  .reg-code {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-family: ui-monospace, monospace;
+    font-size: 0.95rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: #fff;
+  }
+
   .rifa-legend {
     display: flex;
     gap: 14px;
@@ -461,7 +589,6 @@
     opacity: 0.92;
   }
 
-  /* Meta Progress */
   .meta-numbers {
     display: flex;
     justify-content: space-between;
@@ -481,7 +608,6 @@
     transition: width 0.4s ease;
   }
 
-  /* Premios */
   .premio-item {
     display: flex;
     align-items: center;
@@ -494,7 +620,6 @@
     font-weight: 700;
   }
 
-  /* Encuesta */
   .poll-btn {
     width: 100%;
     text-align: left;
@@ -532,7 +657,6 @@
     border-radius: 999px;
   }
 
-  /* Countdown */
   .cd-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -557,7 +681,6 @@
     text-transform: uppercase;
   }
 
-  /* Barra Inferior Fija Translúcida */
   .fs-bottom-bar {
     position: fixed;
     left: 0;
@@ -619,6 +742,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    cursor: pointer;
   }
 
   .empty-box {
@@ -641,7 +765,7 @@
     left: 50%;
     transform: translateX(-50%) translateY(-20px);
     opacity: 0;
-    background: rgba(15, 23, 42, 0.9);
+    background: rgba(15, 23, 42, 0.92);
     backdrop-filter: blur(12px);
     border: 1px solid var(--border);
     color: #fff;
@@ -652,6 +776,8 @@
     z-index: 200;
     pointer-events: none;
     transition: opacity 0.2s ease, transform 0.2s ease;
+    max-width: 90vw;
+    text-align: center;
   }
   .toast.show {
     opacity: 1;
@@ -672,11 +798,13 @@
   </div>
 </main>
 
-<!-- Modal a Pantalla Completa -->
 <div class="fs-modal" id="fs-modal" role="dialog" aria-modal="true">
   <div class="fs-topbar">
     <button type="button" class="fs-back" id="fs-close">← Volver</button>
-    <span class="fs-top-type" id="fs-type">EVENTO</span>
+    <div class="fs-top-badges">
+      <span class="fs-top-finished" id="fs-finished" style="display:none;">Finalizado</span>
+      <span class="fs-top-type" id="fs-type">EVENTO</span>
+    </div>
   </div>
   <div class="fs-scroll" id="fs-scroll"></div>
   <div class="fs-bottom-bar" id="fs-bottom-bar"></div>
@@ -689,14 +817,17 @@
   "use strict";
 
   const API_URL = "https://eventos.soyjhonydival.workers.dev";
-  const WHATSAPP_FALLBACK = ""; // Número por defecto si no llega desde la tienda (solo dígitos)
+  const WHATSAPP_FALLBACK = "";
+  const REG_STORAGE_KEY = "eventos_cliente_registros_v1";
 
   let eventos = [];
   let eventoActivo = null;
   let cliente = null;
   let whatsappTienda = WHATSAPP_FALLBACK;
   let numerosSeleccionados = new Set();
+  let enviandoRegistro = false;
   const votosCliente = {};
+  let registrosGuardados = {};
 
   const $ = (id) => document.getElementById(id);
 
@@ -711,12 +842,24 @@
     lanzamiento: "Lanzamiento"
   };
 
+  try {
+    const raw = localStorage.getItem(REG_STORAGE_KEY);
+    if (raw) registrosGuardados = JSON.parse(raw) || {};
+  } catch {}
+
+  function guardarRegistroLocal(eventoId, info) {
+    registrosGuardados[String(eventoId)] = info;
+    try {
+      localStorage.setItem(REG_STORAGE_KEY, JSON.stringify(registrosGuardados));
+    } catch {}
+  }
+
   function toast(msg) {
     const t = $("toast");
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(toast._timer);
-    toast._timer = setTimeout(() => t.classList.remove("show"), 2300);
+    toast._timer = setTimeout(() => t.classList.remove("show"), 2500);
   }
 
   function esc(v) {
@@ -739,6 +882,35 @@
     return {};
   }
 
+  function extraerGanador(cfg) {
+    if (!cfg || !cfg.ganador) return null;
+    if (typeof cfg.ganador === "object") {
+      const nombre = String(cfg.ganador.nombre || cfg.ganador.name || "").trim();
+      if (!nombre) return null;
+      return {
+        nombre,
+        codigo: cfg.ganador.codigo ? String(cfg.ganador.codigo).trim() : "",
+        fechaSorteo: cfg.fecha_sorteo ? String(cfg.fecha_sorteo) : ""
+      };
+    }
+    const nombre = String(cfg.ganador).trim();
+    if (!nombre) return null;
+    return {
+      nombre,
+      codigo: "",
+      fechaSorteo: cfg.fecha_sorteo ? String(cfg.fecha_sorteo) : ""
+    };
+  }
+
+  function estaFinalizado(ev, cfg) {
+    if (extraerGanador(cfg)) return true;
+    if (ev?.fecha_fin) {
+      const fin = new Date(ev.fecha_fin).getTime();
+      if (!Number.isNaN(fin) && Date.now() >= fin) return true;
+    }
+    return false;
+  }
+
   function extraerTelefono(obj) {
     if (!obj || typeof obj !== "object") return "";
     const raw =
@@ -750,6 +922,11 @@
       obj.whatsapp_numero ||
       "";
     return String(raw).replace(/[^0-9]/g, "");
+  }
+
+  function extraerContactoCliente(cli) {
+    if (!cli || typeof cli !== "object") return "";
+    return String(cli.telefono || cli.whatsapp || cli.phone || cli.email || cli.correo || "").trim();
   }
 
   function abrirWhatsApp(mensaje) {
@@ -774,9 +951,7 @@
       document.documentElement.style.setProperty("--bg-image", `url("${bgUrl}")`);
     }
     const tel = extraerTelefono(cfg);
-    if (tel) {
-      whatsappTienda = tel;
-    }
+    if (tel) whatsappTienda = tel;
   }
 
   window.addEventListener("message", (e) => {
@@ -785,9 +960,7 @@
     if (data.type === "cliente" && data.cliente) {
       cliente = data.cliente;
       const telCliente = extraerTelefono(data.cliente);
-      if (telCliente && !whatsappTienda) {
-        whatsappTienda = telCliente;
-      }
+      if (telCliente && !whatsappTienda) whatsappTienda = telCliente;
     } else if (data.type === "config" && data.config) {
       aplicarEstilosTienda(data.config);
     } else if (data.type === "tienda_context") {
@@ -802,17 +975,29 @@
     window.parent.postMessage({ type: "eventos_ready" }, "*");
   }
 
-  function resumenTarjeta(ev) {
-    const cfg = parseCfg(ev);
+  function resumenTarjeta(ev, cfg, finalizado, ganador) {
+    if (ganador) {
+      return `Finalizado · Ganador: ${ganador.nombre}`;
+    }
+    if (finalizado) {
+      return "Evento finalizado";
+    }
     if (ev.tipo === "rifa") {
       const total = Number(cfg.total_numeros || 100);
       const res = Array.isArray(cfg.reservados) ? cfg.reservados.length : 0;
       const disp = Math.max(0, total - res);
       return `${disp} disponibles · ${fmt(cfg.precio_numero || 0)} ${cfg.moneda || "CUP"}`;
     }
+    if (ev.tipo === "sorteo" || ev.tipo === "concurso") {
+      const parts = Array.isArray(cfg.participantes) ? cfg.participantes : [];
+      const aprob = parts.filter((p) => p.estado === "aprobado").length;
+      return `${aprob} aprobados · Toca para participar`;
+    }
     if (ev.tipo === "meta") {
+      const aportes = Array.isArray(cfg.aportes) ? cfg.aportes : [];
+      const sumAportes = aportes.reduce((a, b) => a + Number(b.monto || 0), 0);
+      const act = cfg.meta_actual != null ? Number(cfg.meta_actual) : sumAportes;
       const obj = Math.max(Number(cfg.meta_numero || 100), 1);
-      const act = Number(cfg.meta_actual || 0);
       return `Progreso: ${Math.min(100, Math.round((act / obj) * 100))}%`;
     }
     if (ev.tipo === "encuesta") {
@@ -836,24 +1021,36 @@
     }
 
     wrap.innerHTML = eventos.map((ev) => {
+      const cfg = parseCfg(ev);
+      const ganador = extraerGanador(cfg);
+      const finalizado = estaFinalizado(ev, cfg);
       const tipoLabel = TIPO_LABELS[ev.tipo] || ev.tipo;
+
       return `
-        <article class="event-card" data-open-ev="${ev.id}">
+        <article class="event-card ${finalizado ? "is-finished" : ""}" data-open-ev="${ev.id}">
           <div class="card-media">
             ${ev.imagen_url
               ? `<img src="${esc(ev.imagen_url)}" alt="${esc(ev.titulo)}" loading="lazy" />`
               : `<div class="card-media-fallback">✦</div>`}
             <div class="card-badges">
-              <span class="badge-pill badge-type">${esc(tipoLabel)}</span>
+              <div class="badge-group">
+                <span class="badge-pill badge-type">${esc(tipoLabel)}</span>
+                ${finalizado ? `<span class="badge-pill badge-finished">Finalizado</span>` : ""}
+              </div>
               ${ev.premio ? `<span class="badge-pill badge-prize">🎁 ${esc(ev.premio)}</span>` : ""}
             </div>
           </div>
           <div class="card-body">
             <h2 class="card-title">${esc(ev.titulo)}</h2>
             ${ev.descripcion ? `<p class="card-excerpt">${esc(ev.descripcion)}</p>` : ""}
+            ${ganador ? `
+              <div class="card-winner-chip">
+                🏆 Ganador: ${esc(ganador.nombre)}${ganador.codigo ? ` (${esc(ganador.codigo)})` : ""}
+              </div>
+            ` : ""}
             <div class="card-footer">
-              <span class="card-hint">${esc(resumenTarjeta(ev))}</span>
-              <span class="card-cta">Participar →</span>
+              <span class="card-hint">${esc(resumenTarjeta(ev, cfg, finalizado, ganador))}</span>
+              <span class="card-cta">${finalizado ? "Ver resultado →" : "Participar →"}</span>
             </div>
           </div>
         </article>
@@ -868,13 +1065,38 @@
     });
   }
 
-  function abrirModalEvento(ev) {
+  function syncModalHeader(ev) {
+    const cfg = parseCfg(ev);
+    const finalizado = estaFinalizado(ev, cfg);
+    $("fs-type").textContent = TIPO_LABELS[ev.tipo] || ev.tipo;
+    $("fs-finished").style.display = finalizado ? "inline-flex" : "none";
+  }
+
+  async function abrirModalEvento(ev) {
     eventoActivo = ev;
     numerosSeleccionados = new Set();
-    $("fs-type").textContent = TIPO_LABELS[ev.tipo] || ev.tipo;
+    syncModalHeader(ev);
     renderContenidoModal();
     $("fs-modal").classList.add("open");
     $("fs-scroll").scrollTop = 0;
+
+    try {
+      const cid = cliente?.id ? `?cliente_id=${encodeURIComponent(cliente.id)}` : "";
+      const res = await fetch(`${API_URL}/eventos/${ev.id}${cid}`);
+      const data = await res.json();
+      if (res.ok && data.evento && eventoActivo && eventoActivo.id === ev.id) {
+        eventoActivo = { ...eventoActivo, ...data.evento };
+        if (data.votos) {
+          eventoActivo.votos = data.votos;
+          if (data.votos.mi_voto) votosCliente[ev.id] = Number(data.votos.mi_voto);
+        }
+        const idx = eventos.findIndex((x) => x.id === ev.id);
+        if (idx >= 0) eventos[idx] = { ...eventos[idx], ...eventoActivo };
+        renderTarjetas();
+        syncModalHeader(eventoActivo);
+        renderContenidoModal();
+      }
+    } catch {}
   }
 
   function cerrarModalEvento() {
@@ -883,10 +1105,80 @@
     numerosSeleccionados = new Set();
   }
 
+  function renderGanadorBanner(ganador) {
+    if (!ganador) return "";
+    return `
+      <div class="winner-banner">
+        <span class="winner-banner-tag">🏆 Ganador oficial</span>
+        <div class="winner-banner-name">${esc(ganador.nombre)}</div>
+        ${ganador.codigo ? `<div class="winner-banner-meta">Código participante: ${esc(ganador.codigo)}</div>` : ""}
+      </div>
+    `;
+  }
+
+  function renderRegistroBox(ev, cfg, finalizado) {
+    const regLocal = registrosGuardados[String(ev.id)];
+    const parts = Array.isArray(cfg.participantes) ? cfg.participantes : [];
+    const maxParts = Number(cfg.max_participantes || 500);
+    const lleno = parts.length >= maxParts;
+
+    const matchEnCfg = regLocal?.codigo
+      ? parts.find((p) => String(p.codigo).toUpperCase() === String(regLocal.codigo).toUpperCase())
+      : null;
+
+    if (matchEnCfg || regLocal?.codigo) {
+      const estado = matchEnCfg?.estado || regLocal.estado || "pendiente";
+      const codigo = matchEnCfg?.codigo || regLocal.codigo;
+      const nombre = matchEnCfg?.nombre || regLocal.nombre || "";
+      return `
+        <div class="fs-box">
+          <span class="fs-box-title">Tu registro</span>
+          <div class="reg-status">
+            <div><strong>${esc(nombre)}</strong> — Estado: <strong>${esc(estado)}</strong></div>
+            <div class="reg-code">${esc(codigo)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (finalizado) {
+      return `
+        <div class="fs-box">
+          <span class="fs-box-title">Evento finalizado</span>
+          <div style="font-size:0.88rem;color:var(--muted);">El registro para este evento ya está cerrado.</div>
+        </div>
+      `;
+    }
+
+    if (lleno) {
+      return `
+        <div class="fs-box">
+          <span class="fs-box-title">Cupo completo</span>
+          <div style="font-size:0.88rem;color:var(--muted);">Este evento ya alcanzó el máximo de ${maxParts} participantes.</div>
+        </div>
+      `;
+    }
+
+    const defaultNombre = cliente?.nombre || "";
+    const defaultContacto = extraerContactoCliente(cliente);
+
+    return `
+      <div class="fs-box">
+        <span class="fs-box-title">Completa tus datos para registrarte</span>
+        <div class="form-stack">
+          <input type="text" class="form-input" id="reg-nombre" maxlength="80" placeholder="Tu nombre completo" value="${esc(defaultNombre)}" />
+          <input type="text" class="form-input" id="reg-contacto" maxlength="80" placeholder="Teléfono o correo electrónico" value="${esc(defaultContacto)}" />
+        </div>
+      </div>
+    `;
+  }
+
   function renderContenidoModal() {
     const ev = eventoActivo;
     if (!ev) return;
     const cfg = parseCfg(ev);
+    const ganador = extraerGanador(cfg);
+    const finalizado = estaFinalizado(ev, cfg);
 
     let bloqueDinamico = "";
 
@@ -895,9 +1187,9 @@
       const reservados = new Set(Array.isArray(cfg.reservados) ? cfg.reservados.map(Number) : []);
       let botones = "";
       for (let n = 1; n <= total; n++) {
-        const ocupado = reservados.has(n);
+        const ocupado = reservados.has(n) || finalizado;
         const sel = numerosSeleccionados.has(n);
-        botones += `<button type="button" class="num-btn ${ocupado ? "taken" : sel ? "selected" : ""}" data-num="${n}" ${ocupado ? "disabled" : ""}>${n}</button>`;
+        botones += `<button type="button" class="num-btn ${reservados.has(n) ? "taken" : sel ? "selected" : ""}" data-num="${n}" ${ocupado ? "disabled" : ""}>${n}</button>`;
       }
       bloqueDinamico = `
         <div class="fs-box">
@@ -913,9 +1205,30 @@
           <div class="nums-grid">${botones}</div>
         </div>
       `;
+    } else if (ev.tipo === "sorteo") {
+      const parts = Array.isArray(cfg.participantes) ? cfg.participantes : [];
+      const aprob = parts.filter((p) => p.estado === "aprobado").length;
+      bloqueDinamico = `
+        <div class="fs-box">
+          <span class="fs-box-title">Participación en el sorteo</span>
+          <div style="font-size:0.86rem;color:var(--muted);">Participantes aprobados: <strong style="color:#fff;">${aprob}</strong></div>
+        </div>
+        ${renderRegistroBox(ev, cfg, finalizado)}
+      `;
+    } else if (ev.tipo === "concurso") {
+      bloqueDinamico = `
+        <div class="fs-box">
+          <span class="fs-box-title">Detalles del concurso</span>
+          <div style="font-size:0.9rem;font-weight:700;">Tema: ${esc(cfg.tema || "Participación abierta")}</div>
+          <div style="font-size:0.84rem;color:var(--muted);">Formato requerido: ${esc(cfg.tipo_envio || "foto")}</div>
+        </div>
+        ${renderRegistroBox(ev, cfg, finalizado)}
+      `;
     } else if (ev.tipo === "meta") {
+      const aportes = Array.isArray(cfg.aportes) ? cfg.aportes : [];
+      const sumAportes = aportes.reduce((a, b) => a + Number(b.monto || 0), 0);
+      const act = cfg.meta_actual != null ? Number(cfg.meta_actual) : sumAportes;
       const obj = Math.max(Number(cfg.meta_numero || 100), 1);
-      const act = Number(cfg.meta_actual || 0);
       const pct = Math.min(100, Math.round((act / obj) * 100));
       bloqueDinamico = `
         <div class="fs-box">
@@ -936,14 +1249,6 @@
           ${premios.map((p, i) => `<div class="premio-item"><span>${iconos[i] || `#${p.pos || i + 1}`}</span><span>${esc(p.desc || "")}</span></div>`).join("")}
         </div>
       ` : "";
-    } else if (ev.tipo === "concurso") {
-      bloqueDinamico = `
-        <div class="fs-box">
-          <span class="fs-box-title">Detalles del concurso</span>
-          <div style="font-size:0.9rem;font-weight:700;">Tema: ${esc(cfg.tema || "Participación abierta")}</div>
-          <div style="font-size:0.84rem;color:var(--muted);">Formato requerido: ${esc(cfg.tipo_envio || "foto")}</div>
-        </div>
-      `;
     } else if (ev.tipo === "presencial") {
       bloqueDinamico = `
         <div class="fs-box">
@@ -960,19 +1265,19 @@
 
       bloqueDinamico = `
         <div class="fs-box">
-          <span class="fs-box-title">Toca una opción para votar</span>
+          <span class="fs-box-title">${finalizado ? "Resultados de la encuesta" : "Toca una opción para votar"}</span>
           ${ops.map((o) => {
             const oid = Number(o.id);
             const cnt = Number(votosObj[oid] || 0);
-            const pct = miVoto && totalVotos > 0 ? Math.round((cnt / totalVotos) * 100) : 0;
+            const pct = (miVoto || finalizado) && totalVotos > 0 ? Math.round((cnt / totalVotos) * 100) : 0;
             const active = miVoto === oid;
             return `
-              <button type="button" class="poll-btn ${active ? "active" : ""}" data-op="${oid}">
+              <button type="button" class="poll-btn ${active ? "active" : ""}" data-op="${oid}" ${finalizado ? "disabled" : ""}>
                 <div class="poll-row">
                   <span>${esc(o.texto || "")} ${active ? "✓" : ""}</span>
-                  <span>${miVoto ? `${pct}%` : "Votar"}</span>
+                  <span>${(miVoto || finalizado) ? `${pct}%` : "Votar"}</span>
                 </div>
-                ${miVoto ? `<div class="poll-track"><div class="poll-fill" style="width:${pct}%;"></div></div>` : ""}
+                ${(miVoto || finalizado) ? `<div class="poll-track"><div class="poll-fill" style="width:${pct}%;"></div></div>` : ""}
               </button>
             `;
           }).join("")}
@@ -996,6 +1301,7 @@
       ${ev.imagen_url ? `<img class="fs-hero" src="${esc(ev.imagen_url)}" alt="${esc(ev.titulo)}" />` : ""}
       <div class="fs-container">
         <h1 class="fs-title">${esc(ev.titulo)}</h1>
+        ${renderGanadorBanner(ganador)}
         ${ev.premio ? `
           <div class="fs-prize-banner">
             <div class="fs-prize-ico">🎁</div>
@@ -1016,7 +1322,7 @@
       </div>
     `;
 
-    $("fs-scroll").querySelectorAll(".num-btn:not(.taken)").forEach((btn) => {
+    $("fs-scroll").querySelectorAll(".num-btn:not(.taken):not(:disabled)").forEach((btn) => {
       btn.addEventListener("click", () => {
         const n = Number(btn.dataset.num);
         if (numerosSeleccionados.has(n)) {
@@ -1030,12 +1336,73 @@
       });
     });
 
-    $("fs-scroll").querySelectorAll("[data-op]").forEach((btn) => {
+    $("fs-scroll").querySelectorAll("[data-op]:not(:disabled)").forEach((btn) => {
       btn.addEventListener("click", () => votarOpcion(ev.id, Number(btn.dataset.op)));
     });
 
     actualizarBarraInferiorModal();
     actualizarCuentaRegresiva();
+  }
+
+  async function enviarParticipacion(ev) {
+    if (enviandoRegistro) return;
+    const cfg = parseCfg(ev);
+    if (estaFinalizado(ev, cfg)) {
+      toast("Este evento ya finalizó");
+      return;
+    }
+
+    const nombreEl = $("reg-nombre");
+    const contactoEl = $("reg-contacto");
+    const nombre = (nombreEl?.value || "").trim();
+    const contacto = (contactoEl?.value || "").trim();
+
+    if (nombre.length < 2 || nombre.length > 80) {
+      toast("Escribe un nombre válido (2-80 caracteres)");
+      nombreEl?.focus();
+      return;
+    }
+    if (contacto.length < 5 || contacto.length > 80) {
+      toast("Escribe un teléfono o correo válido");
+      contactoEl?.focus();
+      return;
+    }
+
+    try {
+      enviandoRegistro = true;
+      actualizarBarraInferiorModal();
+
+      const res = await fetch(`${API_URL}/eventos/${ev.id}/participar`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nombre, contacto })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "No se pudo completar el registro");
+
+      const part = data.participante || {};
+      guardarRegistroLocal(ev.id, {
+        codigo: data.codigo || part.codigo || "",
+        nombre: part.nombre || nombre,
+        contacto: part.contacto || contacto,
+        estado: data.estado || part.estado || "pendiente"
+      });
+
+      const currentCfg = parseCfg(ev);
+      const list = Array.isArray(currentCfg.participantes) ? [...currentCfg.participantes] : [];
+      if (part.id && !list.some((x) => x.id === part.id)) {
+        list.push(part);
+      }
+      eventoActivo.config = { ...currentCfg, participantes: list };
+
+      renderContenidoModal();
+      toast(data.duplicado ? `Ya estabas registrado · Código ${data.codigo}` : `¡Registro listo! Código: ${data.codigo}`);
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      enviandoRegistro = false;
+      actualizarBarraInferiorModal();
+    }
   }
 
   function actualizarBarraInferiorModal() {
@@ -1046,9 +1413,20 @@
       return;
     }
     const cfg = parseCfg(ev);
+    const finalizado = estaFinalizado(ev, cfg);
     bar.style.display = "flex";
 
     if (ev.tipo === "rifa") {
+      if (finalizado) {
+        bar.innerHTML = `
+          <div class="fs-bottom-inner">
+            <button type="button" class="cta-primary" id="btn-close-fin">Rifa finalizada · Cerrar</button>
+          </div>
+        `;
+        $("btn-close-fin").addEventListener("click", cerrarModalEvento);
+        return;
+      }
+
       const nums = Array.from(numerosSeleccionados).sort((a, b) => a - b);
       const precio = Number(cfg.precio_numero || 0);
       const moneda = cfg.moneda || "CUP";
@@ -1071,6 +1449,38 @@
       return;
     }
 
+    if (ev.tipo === "sorteo" || ev.tipo === "concurso") {
+      if (finalizado) {
+        bar.innerHTML = `
+          <div class="fs-bottom-inner">
+            <button type="button" class="cta-primary" id="btn-close-fin">Evento finalizado · Cerrar</button>
+          </div>
+        `;
+        $("btn-close-fin").addEventListener("click", cerrarModalEvento);
+        return;
+      }
+
+      const yaRegistrado = Boolean(registrosGuardados[String(ev.id)]?.codigo);
+      const parts = Array.isArray(cfg.participantes) ? cfg.participantes : [];
+      const lleno = parts.length >= Number(cfg.max_participantes || 500);
+      const msgWa = ev.whatsapp_mensaje || `Hola, quiero participar en "${ev.titulo}".`;
+
+      bar.innerHTML = `
+        <div class="fs-bottom-inner">
+          ${yaRegistrado
+            ? `<button type="button" class="cta-primary" id="btn-listo-reg">Registrado ✓</button>`
+            : `<button type="button" class="cta-primary" id="btn-reg-part" ${(lleno || enviandoRegistro) ? "disabled" : ""}>
+                ${enviandoRegistro ? "Registrando..." : lleno ? "Cupo completo" : "Registrarme"}
+              </button>`}
+          <button type="button" class="cta-secondary" id="btn-wa-extra">WhatsApp</button>
+        </div>
+      `;
+      $("btn-reg-part")?.addEventListener("click", () => enviarParticipacion(ev));
+      $("btn-listo-reg")?.addEventListener("click", cerrarModalEvento);
+      $("btn-wa-extra")?.addEventListener("click", () => abrirWhatsApp(msgWa));
+      return;
+    }
+
     if (ev.tipo === "encuesta") {
       bar.innerHTML = `
         <div class="fs-bottom-inner">
@@ -1086,20 +1496,20 @@
       bar.innerHTML = `
         <div class="fs-bottom-inner">
           ${cfg.direccion_mapa ? `<a class="cta-secondary" href="${esc(cfg.direccion_mapa)}" target="_blank" rel="noopener">Mapa</a>` : ""}
-          <button type="button" class="cta-primary" id="btn-wa-modal">Confirmar asistencia</button>
+          <button type="button" class="cta-primary" id="btn-wa-modal" ${finalizado ? "disabled" : ""}>
+            ${finalizado ? "Evento finalizado" : "Confirmar asistencia"}
+          </button>
         </div>
       `;
-      $("btn-wa-modal").addEventListener("click", () => abrirWhatsApp(msg));
+      $("btn-wa-modal")?.addEventListener("click", () => abrirWhatsApp(msg));
       return;
     }
 
     const defaultMsgs = {
-      concurso: `Hola, quiero enviar mi ${cfg.tipo_envio || "participación"} para "${ev.titulo}".`,
       meta: `¡Únete para alcanzar la meta de "${ev.titulo}"!`,
       lanzamiento: `Hola, avísame cuando salga "${ev.titulo}".`
     };
     const btnLabels = {
-      concurso: "Enviar participación por WhatsApp",
       meta: "Compartir por WhatsApp",
       lanzamiento: "Notificarme por WhatsApp"
     };
@@ -1126,7 +1536,7 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Error al votar");
 
-      votosCliente[eventoId] = opcionId;
+      votosCliente[eventoId] = Number(data.mi_voto ?? opcionId);
       if (eventoActivo && eventoActivo.id === eventoId) {
         eventoActivo.votos = {
           total_votos: data.total_votos,
