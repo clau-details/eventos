@@ -882,20 +882,33 @@
     return {};
   }
 
+  // ===== CAMBIO: acepta ganador por número (rifa) y por persona (sorteo/concurso) =====
   function extraerGanador(cfg) {
     if (!cfg || !cfg.ganador) return null;
+
+    // Rifa: ganador por número
+    if (typeof cfg.ganador === "object" && cfg.ganador.numero != null) {
+      const num = Number(cfg.ganador.numero);
+      if (!Number.isFinite(num)) return null;
+      return { tipo: "numero", numero: num };
+    }
+
+    // Sorteo / concurso: ganador por persona
     if (typeof cfg.ganador === "object") {
       const nombre = String(cfg.ganador.nombre || cfg.ganador.name || "").trim();
       if (!nombre) return null;
       return {
+        tipo: "persona",
         nombre,
         codigo: cfg.ganador.codigo ? String(cfg.ganador.codigo).trim() : "",
         fechaSorteo: cfg.fecha_sorteo ? String(cfg.fecha_sorteo) : ""
       };
     }
+
     const nombre = String(cfg.ganador).trim();
     if (!nombre) return null;
     return {
+      tipo: "persona",
       nombre,
       codigo: "",
       fechaSorteo: cfg.fecha_sorteo ? String(cfg.fecha_sorteo) : ""
@@ -975,8 +988,12 @@
     window.parent.postMessage({ type: "eventos_ready" }, "*");
   }
 
+  // ===== CAMBIO: resumen soporta ganador por número =====
   function resumenTarjeta(ev, cfg, finalizado, ganador) {
-    if (ganador) {
+    if (ganador && ganador.tipo === "numero") {
+      return `Finalizado · Número ganador: ${ganador.numero}`;
+    }
+    if (ganador && ganador.tipo === "persona") {
       return `Finalizado · Ganador: ${ganador.nombre}`;
     }
     if (finalizado) {
@@ -1013,6 +1030,23 @@
     return "Toca para ver detalles";
   }
 
+  // ===== CAMBIO: chip de ganador soporta número =====
+  function renderWinnerChip(ganador) {
+    if (!ganador) return "";
+    if (ganador.tipo === "numero") {
+      return `
+        <div class="card-winner-chip">
+          🏆 Número ganador: ${esc(ganador.numero)}
+        </div>
+      `;
+    }
+    return `
+      <div class="card-winner-chip">
+        🏆 Ganador: ${esc(ganador.nombre)}${ganador.codigo ? ` (${esc(ganador.codigo)})` : ""}
+      </div>
+    `;
+  }
+
   function renderTarjetas() {
     const wrap = $("cards-list");
     if (!eventos.length) {
@@ -1043,11 +1077,7 @@
           <div class="card-body">
             <h2 class="card-title">${esc(ev.titulo)}</h2>
             ${ev.descripcion ? `<p class="card-excerpt">${esc(ev.descripcion)}</p>` : ""}
-            ${ganador ? `
-              <div class="card-winner-chip">
-                🏆 Ganador: ${esc(ganador.nombre)}${ganador.codigo ? ` (${esc(ganador.codigo)})` : ""}
-              </div>
-            ` : ""}
+            ${renderWinnerChip(ganador)}
             <div class="card-footer">
               <span class="card-hint">${esc(resumenTarjeta(ev, cfg, finalizado, ganador))}</span>
               <span class="card-cta">${finalizado ? "Ver resultado →" : "Participar →"}</span>
@@ -1105,8 +1135,20 @@
     numerosSeleccionados = new Set();
   }
 
+  // ===== CAMBIO: banner soporta ganador por número =====
   function renderGanadorBanner(ganador) {
     if (!ganador) return "";
+
+    if (ganador.tipo === "numero") {
+      return `
+        <div class="winner-banner">
+          <span class="winner-banner-tag">🏆 Número ganador</span>
+          <div class="winner-banner-name">Número ${esc(ganador.numero)}</div>
+          <div class="winner-banner-meta">Anunciado según la lotería del barrio</div>
+        </div>
+      `;
+    }
+
     return `
       <div class="winner-banner">
         <span class="winner-banner-tag">🏆 Ganador oficial</span>
@@ -1414,13 +1456,17 @@
     }
     const cfg = parseCfg(ev);
     const finalizado = estaFinalizado(ev, cfg);
+    const ganador = extraerGanador(cfg);
     bar.style.display = "flex";
 
     if (ev.tipo === "rifa") {
       if (finalizado) {
+        const numGanador = ganador && ganador.tipo === "numero" ? ganador.numero : null;
         bar.innerHTML = `
           <div class="fs-bottom-inner">
-            <button type="button" class="cta-primary" id="btn-close-fin">Rifa finalizada · Cerrar</button>
+            <button type="button" class="cta-primary" id="btn-close-fin">
+              ${numGanador != null ? `Rifa finalizada · Ganador Núm. ${esc(numGanador)}` : "Rifa finalizada · Cerrar"}
+            </button>
           </div>
         `;
         $("btn-close-fin").addEventListener("click", cerrarModalEvento);
