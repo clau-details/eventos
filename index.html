@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Eventos</title>
+<style>
+  :root {
+    --primary: #0284c7;
+    --primary-contrast: #ffffff;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.18);
+    --bg: #0f172a;
+    --bg-image: none;
+    --glass: rgba(15, 23, 42, 0.62);
+    --glass-strong: rgba(15, 23, 42, 0.82);
+    --glass-hover: rgba(30, 41, 59, 0.78);
+    --text: #f8fafc;
+    --muted: rgba(241, 245, 249, 0.72);
+    --border: rgba(255, 255, 255, 0.16);
+    --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.22);
+    --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.34);
+    --radius: 20px;
+
+    /* Colores claros y legibles para rifa */
+    --avail-bg: rgba(34, 197, 94, 0.24);
+    --avail-border: rgba(74, 222, 128, 0.75);
+    --avail-text: #dcfce7;
+
+    --taken-bg: rgba(239, 68, 68, 0.26);
+    --taken-border: rgba(248, 113, 113, 0.78);
+    --taken-text: #fee2e2;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    background-image: var(--bg-image);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: var(--text);
+    padding: 16px 14px 36px;
+    overflow-x: hidden;
+  }
+
+  button {
+    font-family: inherit;
+  }
+
+  /* Grid de Tarjetas Translúcidas */
+  .cards-list {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .event-card {
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, background 0.18s ease;
+  }
+
+  .event-card:active {
+    transform: scale(0.98);
+    background: var(--glass-hover);
+    box-shadow: var(--shadow-md);
+  }
+
+  .card-media {
+    position: relative;
+    width: 100%;
+    height: 175px;
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.35), rgba(15, 23, 42, 0.65));
+    overflow: hidden;
+  }
+
+  .card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .card-media-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 2.6rem;
+  }
+
+  .card-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0) 45%, rgba(15, 23, 42, 0.55) 100%);
+    pointer-events: none;
+  }
+
+  .card-badges {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .badge-pill {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .badge-type {
+    background: rgba(15, 23, 42, 0.68);
+    color: #fff;
+  }
+
+  .badge-prize {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    max-width: 62%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-body {
+    padding: 15px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 800;
+    line-height: 1.28;
+    color: var(--text);
+  }
+
+  .card-excerpt {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--muted);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-footer {
+    margin-top: 4px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .card-hint {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .card-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+
+  /* Skeleton Translúcido */
+  .skeleton-card {
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .sk-img {
+    height: 170px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(255,255,255,0.16) 50%, rgba(255,255,255,0.06) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.3s infinite;
+  }
+  .sk-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .sk-line {
+    height: 14px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(255,255,255,0.16) 50%, rgba(255,255,255,0.06) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.3s infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* Modal a Pantalla Completa Translúcido */
+  .fs-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background-color: var(--bg);
+    background-image: var(--bg-image);
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  }
+
+  .fs-modal::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    z-index: 0;
+  }
+
+  .fs-modal.open {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .fs-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .fs-back {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--text);
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .fs-top-type {
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid var(--border);
+    padding: 5px 11px;
+    border-radius: 999px;
+  }
+
+  .fs-scroll {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 105px;
+  }
+
+  .fs-hero {
+    width: 100%;
+    max-height: 270px;
+    object-fit: cover;
+    display: block;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .fs-container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .fs-title {
+    margin: 0;
+    font-size: 1.42rem;
+    font-weight: 900;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .fs-prize-banner {
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .fs-prize-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .fs-desc {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.58;
+    color: var(--muted);
+    white-space: pre-line;
+  }
+
+  .fs-box {
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .fs-box-title {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--muted);
+  }
+
+  /* Leyenda y Cuadrícula de Rifa (Verde = Disponible, Rojo = No disponible) */
+  .rifa-legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .dot-avail { background: #22c55e; }
+  .dot-taken { background: #ef4444; }
+  .dot-sel { background: #38bdf8; }
+
+  .nums-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+    gap: 7px;
+  }
+
+  .num-btn {
+    height: 44px;
+    border-radius: 11px;
+    border: 1.5px solid var(--avail-border);
+    background: var(--avail-bg);
+    color: var(--avail-text);
+    font-size: 0.92rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .num-btn:active:not(:disabled) {
+    transform: scale(0.93);
+  }
+
+  .num-btn.selected {
+    background: #0284c7;
+    border-color: #7dd3fc;
+    color: #ffffff;
+    box-shadow: 0 0 0 2px rgba(125, 211, 252, 0.35);
+  }
+
+  .num-btn.taken {
+    background: var(--taken-bg);
+    border-color: var(--taken-border);
+    color: var(--taken-text);
+    cursor: not-allowed;
+    opacity: 0.92;
+  }
+
+  /* Meta Progress */
+  .meta-numbers {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+  .meta-track {
+    height: 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+  .meta-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+
+  /* Premios */
+  .premio-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  /* Encuesta */
+  .poll-btn {
+    width: 100%;
+    text-align: left;
+    border: 1.5px solid var(--border);
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text);
+    border-radius: 13px;
+    padding: 12px 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .poll-btn.active {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.22);
+  }
+  .poll-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+  .poll-track {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+  .poll-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+  }
+
+  /* Countdown */
+  .cd-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .cd-cell {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 4px;
+    text-align: center;
+  }
+  .cd-val {
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: #fff;
+  }
+  .cd-lbl {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* Barra Inferior Fija Translúcida */
+  .fs-bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 110;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .fs-bottom-inner {
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .cta-primary {
+    flex: 1;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    padding: 14px 16px;
+    background: var(--primary);
+    color: var(--primary-contrast);
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    text-decoration: none;
+  }
+
+  .cta-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .cta-secondary {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--text);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .empty-box {
+    max-width: 680px;
+    margin: 24px auto;
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .toast {
+    position: fixed;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    opacity: 0;
+    background: rgba(15, 23, 42, 0.9);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    z-index: 200;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<main class="cards-list" id="cards-list">
+  <div class="skeleton-card">
+    <div class="sk-img"></div>
+    <div class="sk-body">
+      <div class="sk-line" style="width:65%;"></div>
+      <div class="sk-line" style="width:92%;"></div>
+      <div class="sk-line" style="width:45%;"></div>
+    </div>
+  </div>
+</main>
+
+<!-- Modal a Pantalla Completa -->
+<div class="fs-modal" id="fs-modal" role="dialog" aria-modal="true">
+  <div class="fs-topbar">
+    <button type="button" class="fs-back" id="fs-close">← Volver</button>
+    <span class="fs-top-type" id="fs-type">EVENTO</span>
+  </div>
+  <div class="fs-scroll" id="fs-scroll"></div>
+  <div class="fs-bottom-bar" id="fs-bottom-bar"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const API_URL = "https://eventos.soyjhonydival.workers.dev";
+  const WHATSAPP_FALLBACK = ""; // Número por defecto si no llega desde la tienda (solo dígitos)
+
+  let eventos = [];
+  let eventoActivo = null;
+  let cliente = null;
+  let whatsappTienda = WHATSAPP_FALLBACK;
+  let numerosSeleccionados = new Set();
+  const votosCliente = {};
+
+  const $ = (id) => document.getElementById(id);
+
+  const TIPO_LABELS = {
+    sorteo: "Sorteo",
+    rifa: "Rifa",
+    meta: "Meta",
+    premios: "Premios",
+    concurso: "Concurso",
+    presencial: "Presencial",
+    encuesta: "Encuesta",
+    lanzamiento: "Lanzamiento"
+  };
+
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => t.classList.remove("show"), 2300);
+  }
+
+  function esc(v) {
+    return String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function fmt(n) {
+    return (Number(n) || 0).toLocaleString("es-ES");
+  }
+
+  function parseCfg(ev) {
+    if (ev && typeof ev.config === "object" && ev.config !== null) return ev.config;
+    if (ev && typeof ev.config_json === "string" && ev.config_json.trim()) {
+      try { return JSON.parse(ev.config_json); } catch { return {}; }
+    }
+    return {};
+  }
+
+  function extraerTelefono(obj) {
+    if (!obj || typeof obj !== "object") return "";
+    const raw =
+      obj.whatsapp ||
+      obj.wa ||
+      obj.telefono ||
+      obj.phone ||
+      obj.numero ||
+      obj.whatsapp_numero ||
+      "";
+    return String(raw).replace(/[^0-9]/g, "");
+  }
+
+  function abrirWhatsApp(mensaje) {
+    const num = String(whatsappTienda || WHATSAPP_FALLBACK || "").replace(/[^0-9]/g, "");
+    const texto = encodeURIComponent(mensaje);
+    const url = num
+      ? `https://wa.me/${num}?text=${texto}`
+      : `https://wa.me/?text=${texto}`;
+    window.open(url, "_blank", "noopener");
+  }
+
+  function aplicarEstilosTienda(cfg) {
+    if (!cfg || typeof cfg !== "object") return;
+    if (/^#[0-9a-fA-F]{6}$/.test(cfg.color_primario || "")) {
+      document.documentElement.style.setProperty("--primary", cfg.color_primario);
+    }
+    if (/^#[0-9a-fA-F]{6}$/.test(cfg.color_fondo || "")) {
+      document.documentElement.style.setProperty("--bg", cfg.color_fondo);
+    }
+    if (cfg.imagen_fondo || cfg.fondo_url) {
+      const bgUrl = String(cfg.imagen_fondo || cfg.fondo_url).replace(/"/g, "");
+      document.documentElement.style.setProperty("--bg-image", `url("${bgUrl}")`);
+    }
+    const tel = extraerTelefono(cfg);
+    if (tel) {
+      whatsappTienda = tel;
+    }
+  }
+
+  window.addEventListener("message", (e) => {
+    const data = e.data;
+    if (!data || typeof data !== "object") return;
+    if (data.type === "cliente" && data.cliente) {
+      cliente = data.cliente;
+      const telCliente = extraerTelefono(data.cliente);
+      if (telCliente && !whatsappTienda) {
+        whatsappTienda = telCliente;
+      }
+    } else if (data.type === "config" && data.config) {
+      aplicarEstilosTienda(data.config);
+    } else if (data.type === "tienda_context") {
+      if (data.cliente) cliente = data.cliente;
+      if (data.config) aplicarEstilosTienda(data.config);
+      const telDirecto = extraerTelefono(data);
+      if (telDirecto) whatsappTienda = telDirecto;
+    }
+  });
+
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "eventos_ready" }, "*");
+  }
+
+  function resumenTarjeta(ev) {
+    const cfg = parseCfg(ev);
+    if (ev.tipo === "rifa") {
+      const total = Number(cfg.total_numeros || 100);
+      const res = Array.isArray(cfg.reservados) ? cfg.reservados.length : 0;
+      const disp = Math.max(0, total - res);
+      return `${disp} disponibles · ${fmt(cfg.precio_numero || 0)} ${cfg.moneda || "CUP"}`;
+    }
+    if (ev.tipo === "meta") {
+      const obj = Math.max(Number(cfg.meta_numero || 100), 1);
+      const act = Number(cfg.meta_actual || 0);
+      return `Progreso: ${Math.min(100, Math.round((act / obj) * 100))}%`;
+    }
+    if (ev.tipo === "encuesta") {
+      const ops = Array.isArray(cfg.opciones) ? cfg.opciones.length : 0;
+      return `${ops} opciones para votar`;
+    }
+    if (ev.tipo === "presencial") {
+      return cfg.lugar ? `📍 ${cfg.lugar}` : "Evento presencial";
+    }
+    if (ev.tipo === "lanzamiento") {
+      return "Cuenta regresiva activa";
+    }
+    return "Toca para ver detalles";
+  }
+
+  function renderTarjetas() {
+    const wrap = $("cards-list");
+    if (!eventos.length) {
+      wrap.innerHTML = `<div class="empty-box">No hay eventos activos en este momento.<br>¡Vuelve pronto para participar!</div>`;
+      return;
+    }
+
+    wrap.innerHTML = eventos.map((ev) => {
+      const tipoLabel = TIPO_LABELS[ev.tipo] || ev.tipo;
+      return `
+        <article class="event-card" data-open-ev="${ev.id}">
+          <div class="card-media">
+            ${ev.imagen_url
+              ? `<img src="${esc(ev.imagen_url)}" alt="${esc(ev.titulo)}" loading="lazy" />`
+              : `<div class="card-media-fallback">✦</div>`}
+            <div class="card-badges">
+              <span class="badge-pill badge-type">${esc(tipoLabel)}</span>
+              ${ev.premio ? `<span class="badge-pill badge-prize">🎁 ${esc(ev.premio)}</span>` : ""}
+            </div>
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">${esc(ev.titulo)}</h2>
+            ${ev.descripcion ? `<p class="card-excerpt">${esc(ev.descripcion)}</p>` : ""}
+            <div class="card-footer">
+              <span class="card-hint">${esc(resumenTarjeta(ev))}</span>
+              <span class="card-cta">Participar →</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    wrap.querySelectorAll("[data-open-ev]").forEach((card) => {
+      card.addEventListener("click", () => {
+        const ev = eventos.find((x) => x.id === Number(card.dataset.openEv));
+        if (ev) abrirModalEvento(ev);
+      });
+    });
+  }
+
+  function abrirModalEvento(ev) {
+    eventoActivo = ev;
+    numerosSeleccionados = new Set();
+    $("fs-type").textContent = TIPO_LABELS[ev.tipo] || ev.tipo;
+    renderContenidoModal();
+    $("fs-modal").classList.add("open");
+    $("fs-scroll").scrollTop = 0;
+  }
+
+  function cerrarModalEvento() {
+    $("fs-modal").classList.remove("open");
+    eventoActivo = null;
+    numerosSeleccionados = new Set();
+  }
+
+  function renderContenidoModal() {
+    const ev = eventoActivo;
+    if (!ev) return;
+    const cfg = parseCfg(ev);
+
+    let bloqueDinamico = "";
+
+    if (ev.tipo === "rifa") {
+      const total = Math.min(Number(cfg.total_numeros || 100), 300);
+      const reservados = new Set(Array.isArray(cfg.reservados) ? cfg.reservados.map(Number) : []);
+      let botones = "";
+      for (let n = 1; n <= total; n++) {
+        const ocupado = reservados.has(n);
+        const sel = numerosSeleccionados.has(n);
+        botones += `<button type="button" class="num-btn ${ocupado ? "taken" : sel ? "selected" : ""}" data-num="${n}" ${ocupado ? "disabled" : ""}>${n}</button>`;
+      }
+      bloqueDinamico = `
+        <div class="fs-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="fs-box-title">Números de la rifa</span>
+            <span style="font-size:0.84rem;font-weight:800;color:#fff;">${fmt(cfg.precio_numero || 0)} ${esc(cfg.moneda || "CUP")} c/u</span>
+          </div>
+          <div class="rifa-legend">
+            <span><i class="legend-dot dot-avail"></i>Disponible</span>
+            <span><i class="legend-dot dot-taken"></i>No disponible</span>
+            <span><i class="legend-dot dot-sel"></i>Seleccionado</span>
+          </div>
+          <div class="nums-grid">${botones}</div>
+        </div>
+      `;
+    } else if (ev.tipo === "meta") {
+      const obj = Math.max(Number(cfg.meta_numero || 100), 1);
+      const act = Number(cfg.meta_actual || 0);
+      const pct = Math.min(100, Math.round((act / obj) * 100));
+      bloqueDinamico = `
+        <div class="fs-box">
+          <span class="fs-box-title">Progreso de la meta</span>
+          <div class="meta-numbers">
+            <span>${fmt(act)} de ${fmt(obj)}</span>
+            <span>${pct}%</span>
+          </div>
+          <div class="meta-track"><div class="meta-fill" style="width:${pct}%;"></div></div>
+        </div>
+      `;
+    } else if (ev.tipo === "premios") {
+      const premios = Array.isArray(cfg.premios) ? cfg.premios : [];
+      const iconos = ["🥇", "🥈", "🥉"];
+      bloqueDinamico = premios.length ? `
+        <div class="fs-box">
+          <span class="fs-box-title">Premios en juego</span>
+          ${premios.map((p, i) => `<div class="premio-item"><span>${iconos[i] || `#${p.pos || i + 1}`}</span><span>${esc(p.desc || "")}</span></div>`).join("")}
+        </div>
+      ` : "";
+    } else if (ev.tipo === "concurso") {
+      bloqueDinamico = `
+        <div class="fs-box">
+          <span class="fs-box-title">Detalles del concurso</span>
+          <div style="font-size:0.9rem;font-weight:700;">Tema: ${esc(cfg.tema || "Participación abierta")}</div>
+          <div style="font-size:0.84rem;color:var(--muted);">Formato requerido: ${esc(cfg.tipo_envio || "foto")}</div>
+        </div>
+      `;
+    } else if (ev.tipo === "presencial") {
+      bloqueDinamico = `
+        <div class="fs-box">
+          <span class="fs-box-title">Ubicación y horario</span>
+          <div style="font-size:0.92rem;font-weight:700;">📍 ${esc(cfg.lugar || "Por confirmar")}</div>
+          ${cfg.fecha_hora ? `<div style="font-size:0.86rem;color:var(--muted);">🕒 ${esc(cfg.fecha_hora)}</div>` : ""}
+        </div>
+      `;
+    } else if (ev.tipo === "encuesta") {
+      const ops = Array.isArray(cfg.opciones) ? cfg.opciones : [];
+      const miVoto = votosCliente[ev.id] || null;
+      const votosObj = ev.votos?.por_opcion || {};
+      const totalVotos = Number(ev.votos?.total_votos || 0);
+
+      bloqueDinamico = `
+        <div class="fs-box">
+          <span class="fs-box-title">Toca una opción para votar</span>
+          ${ops.map((o) => {
+            const oid = Number(o.id);
+            const cnt = Number(votosObj[oid] || 0);
+            const pct = miVoto && totalVotos > 0 ? Math.round((cnt / totalVotos) * 100) : 0;
+            const active = miVoto === oid;
+            return `
+              <button type="button" class="poll-btn ${active ? "active" : ""}" data-op="${oid}">
+                <div class="poll-row">
+                  <span>${esc(o.texto || "")} ${active ? "✓" : ""}</span>
+                  <span>${miVoto ? `${pct}%` : "Votar"}</span>
+                </div>
+                ${miVoto ? `<div class="poll-track"><div class="poll-fill" style="width:${pct}%;"></div></div>` : ""}
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
+    } else if (ev.tipo === "lanzamiento") {
+      bloqueDinamico = `
+        <div class="fs-box">
+          <span class="fs-box-title">Falta muy poco</span>
+          <div class="cd-grid" data-cd-target="${esc(cfg.fecha_lanzamiento || "")}">
+            <div class="cd-cell"><div class="cd-val" data-u="d">00</div><div class="cd-lbl">Días</div></div>
+            <div class="cd-cell"><div class="cd-val" data-u="h">00</div><div class="cd-lbl">Horas</div></div>
+            <div class="cd-cell"><div class="cd-val" data-u="m">00</div><div class="cd-lbl">Min</div></div>
+            <div class="cd-cell"><div class="cd-val" data-u="s">00</div><div class="cd-lbl">Seg</div></div>
+          </div>
+        </div>
+      `;
+    }
+
+    $("fs-scroll").innerHTML = `
+      ${ev.imagen_url ? `<img class="fs-hero" src="${esc(ev.imagen_url)}" alt="${esc(ev.titulo)}" />` : ""}
+      <div class="fs-container">
+        <h1 class="fs-title">${esc(ev.titulo)}</h1>
+        ${ev.premio ? `
+          <div class="fs-prize-banner">
+            <div class="fs-prize-ico">🎁</div>
+            <div>
+              <div style="font-size:0.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;">Premio</div>
+              <div style="font-size:0.95rem;font-weight:800;">${esc(ev.premio)}</div>
+            </div>
+          </div>
+        ` : ""}
+        ${ev.descripcion ? `<p class="fs-desc">${esc(ev.descripcion)}</p>` : ""}
+        ${bloqueDinamico}
+        ${ev.reglas ? `
+          <div class="fs-box">
+            <span class="fs-box-title">Reglas para participar</span>
+            <div style="font-size:0.86rem;line-height:1.5;color:var(--muted);white-space:pre-line;">${esc(ev.reglas)}</div>
+          </div>
+        ` : ""}
+      </div>
+    `;
+
+    $("fs-scroll").querySelectorAll(".num-btn:not(.taken)").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const n = Number(btn.dataset.num);
+        if (numerosSeleccionados.has(n)) {
+          numerosSeleccionados.delete(n);
+          btn.classList.remove("selected");
+        } else {
+          numerosSeleccionados.add(n);
+          btn.classList.add("selected");
+        }
+        actualizarBarraInferiorModal();
+      });
+    });
+
+    $("fs-scroll").querySelectorAll("[data-op]").forEach((btn) => {
+      btn.addEventListener("click", () => votarOpcion(ev.id, Number(btn.dataset.op)));
+    });
+
+    actualizarBarraInferiorModal();
+    actualizarCuentaRegresiva();
+  }
+
+  function actualizarBarraInferiorModal() {
+    const ev = eventoActivo;
+    const bar = $("fs-bottom-bar");
+    if (!ev) {
+      bar.style.display = "none";
+      return;
+    }
+    const cfg = parseCfg(ev);
+    bar.style.display = "flex";
+
+    if (ev.tipo === "rifa") {
+      const nums = Array.from(numerosSeleccionados).sort((a, b) => a - b);
+      const precio = Number(cfg.precio_numero || 0);
+      const moneda = cfg.moneda || "CUP";
+      const total = nums.length * precio;
+
+      bar.innerHTML = `
+        <div class="fs-bottom-inner">
+          <button type="button" class="cta-primary" id="btn-wa-modal" ${nums.length === 0 ? "disabled" : ""}>
+            ${nums.length === 0
+              ? "Toca un número verde para elegir"
+              : `Reservar (${nums.join(", ")}) · ${fmt(total)} ${esc(moneda)}`}
+          </button>
+        </div>
+      `;
+      $("btn-wa-modal").addEventListener("click", () => {
+        const quien = cliente?.nombre ? ` (${cliente.nombre})` : "";
+        const msg = `Hola${quien}, quiero reservar los números ${nums.join(", ")} en "${ev.titulo}". Total: ${fmt(total)} ${moneda}.`;
+        abrirWhatsApp(msg);
+      });
+      return;
+    }
+
+    if (ev.tipo === "encuesta") {
+      bar.innerHTML = `
+        <div class="fs-bottom-inner">
+          <button type="button" class="cta-primary" id="btn-close-poll">Listo</button>
+        </div>
+      `;
+      $("btn-close-poll").addEventListener("click", cerrarModalEvento);
+      return;
+    }
+
+    if (ev.tipo === "presencial") {
+      const msg = ev.whatsapp_mensaje || `Hola, confirmo mi asistencia al evento "${ev.titulo}".`;
+      bar.innerHTML = `
+        <div class="fs-bottom-inner">
+          ${cfg.direccion_mapa ? `<a class="cta-secondary" href="${esc(cfg.direccion_mapa)}" target="_blank" rel="noopener">Mapa</a>` : ""}
+          <button type="button" class="cta-primary" id="btn-wa-modal">Confirmar asistencia</button>
+        </div>
+      `;
+      $("btn-wa-modal").addEventListener("click", () => abrirWhatsApp(msg));
+      return;
+    }
+
+    const defaultMsgs = {
+      concurso: `Hola, quiero enviar mi ${cfg.tipo_envio || "participación"} para "${ev.titulo}".`,
+      meta: `¡Únete para alcanzar la meta de "${ev.titulo}"!`,
+      lanzamiento: `Hola, avísame cuando salga "${ev.titulo}".`
+    };
+    const btnLabels = {
+      concurso: "Enviar participación por WhatsApp",
+      meta: "Compartir por WhatsApp",
+      lanzamiento: "Notificarme por WhatsApp"
+    };
+
+    const msg = ev.whatsapp_mensaje || defaultMsgs[ev.tipo] || `Hola, quiero participar en "${ev.titulo}".`;
+    const label = btnLabels[ev.tipo] || "Participar por WhatsApp";
+
+    bar.innerHTML = `
+      <div class="fs-bottom-inner">
+        <button type="button" class="cta-primary" id="btn-wa-modal">${esc(label)}</button>
+      </div>
+    `;
+    $("btn-wa-modal").addEventListener("click", () => abrirWhatsApp(msg));
+  }
+
+  async function votarOpcion(eventoId, opcionId) {
+    const clienteId = cliente?.id || 1;
+    try {
+      const res = await fetch(`${API_URL}/eventos/${eventoId}/votar`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cliente_id: clienteId, opcion_id: opcionId })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Error al votar");
+
+      votosCliente[eventoId] = opcionId;
+      if (eventoActivo && eventoActivo.id === eventoId) {
+        eventoActivo.votos = {
+          total_votos: data.total_votos,
+          por_opcion: data.por_opcion
+        };
+        renderContenidoModal();
+      }
+      toast("¡Voto registrado!");
+    } catch (err) {
+      toast(err.message);
+    }
+  }
+
+  function actualizarCuentaRegresiva() {
+    const box = document.querySelector("[data-cd-target]");
+    if (!box) return;
+    const raw = box.dataset.cdTarget;
+    const target = raw ? new Date(raw).getTime() : NaN;
+    let diff = isNaN(target) ? 0 : Math.max(0, target - Date.now());
+    const d = Math.floor(diff / 86400000);
+    diff %= 86400000;
+    const h = Math.floor(diff / 3600000);
+    diff %= 3600000;
+    const m = Math.floor(diff / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    const pad = (n) => String(n).padStart(2, "0");
+
+    box.querySelector('[data-u="d"]').textContent = pad(d);
+    box.querySelector('[data-u="h"]').textContent = pad(h);
+    box.querySelector('[data-u="m"]').textContent = pad(m);
+    box.querySelector('[data-u="s"]').textContent = pad(s);
+  }
+
+  async function cargarEventos() {
+    try {
+      const res = await fetch(`${API_URL}/eventos`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Error al cargar");
+      eventos = Array.isArray(data.eventos) ? data.eventos : [];
+      renderTarjetas();
+    } catch (err) {
+      $("cards-list").innerHTML = `<div class="empty-box">No se pudieron cargar los eventos.<br>${esc(err.message)}</div>`;
+    }
+  }
+
+  $("fs-close").addEventListener("click", cerrarModalEvento);
+
+  cargarEventos();
+  setInterval(actualizarCuentaRegresiva, 1000);
+})();
+</script>
+</body>
+</html>
